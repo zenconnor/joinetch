@@ -1,11 +1,13 @@
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('signupForm');
+    const fullNameInput = document.getElementById('fullName');
+    const zipCodeInput = document.getElementById('zipCode');
     const phoneInput = document.getElementById('phone');
     const countryCode = document.getElementById('countryCode');
     const submitBtn = document.querySelector('.submit-btn');
     const btnText = document.querySelector('.btn-text');
     const loadingSpinner = document.querySelector('.loading-spinner');
-    const formGroup = document.querySelector('.form-group');
+    const formGroups = document.querySelectorAll('.form-group');
 
     // Phone number formatting
     phoneInput.addEventListener('input', function(e) {
@@ -82,29 +84,84 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Form validation
+    // Form validation functions
+    function validateFullName(name) {
+        const trimmedName = name.trim();
+        return trimmedName.length >= 2 && /^[A-Za-z\s]+$/.test(trimmedName);
+    }
+    
+    function validateZipCode(zipCode) {
+        const cleanZip = zipCode.replace(/\D/g, '');
+        return cleanZip.length >= 5 && cleanZip.length <= 10;
+    }
+    
     function validatePhoneNumber(phone, countryCode) {
         const cleanPhone = phone.replace(/\D/g, '');
         
-        // Basic validation for different countries
-        const minLengths = {
-            '+1': 10, // US/Canada
-            '+44': 10, // UK
-            '+33': 9,  // France
-            '+49': 10, // Germany
-            '+81': 10, // Japan
-            '+86': 11, // China
-            '+91': 10, // India
-            '+61': 9,  // Australia
-            '+55': 10, // Brazil
-            '+7': 10   // Russia
+        // Country-specific validation rules
+        const phoneRules = {
+            '+1': { // US/Canada
+                minLength: 10,
+                maxLength: 10,
+                pattern: /^\d{10}$/
+            },
+            '+44': { // UK
+                minLength: 10,
+                maxLength: 11,
+                pattern: /^\d{10,11}$/
+            },
+            '+33': { // France
+                minLength: 9,
+                maxLength: 10,
+                pattern: /^\d{9,10}$/
+            },
+            '+49': { // Germany
+                minLength: 10,
+                maxLength: 12,
+                pattern: /^\d{10,12}$/
+            },
+            '+81': { // Japan
+                minLength: 10,
+                maxLength: 11,
+                pattern: /^\d{10,11}$/
+            },
+            '+86': { // China
+                minLength: 11,
+                maxLength: 11,
+                pattern: /^\d{11}$/
+            },
+            '+91': { // India
+                minLength: 10,
+                maxLength: 10,
+                pattern: /^\d{10}$/
+            },
+            '+61': { // Australia
+                minLength: 9,
+                maxLength: 9,
+                pattern: /^\d{9}$/
+            },
+            '+55': { // Brazil
+                minLength: 10,
+                maxLength: 11,
+                pattern: /^\d{10,11}$/
+            },
+            '+7': { // Russia
+                minLength: 10,
+                maxLength: 10,
+                pattern: /^\d{10}$/
+            }
         };
         
-        const minLength = minLengths[countryCode] || 7;
-        return cleanPhone.length >= minLength;
+        const rules = phoneRules[countryCode] || { minLength: 7, maxLength: 15, pattern: /^\d{7,15}$/ };
+        
+        // Check length and pattern
+        const isValidLength = cleanPhone.length >= rules.minLength && cleanPhone.length <= rules.maxLength;
+        const isValidPattern = rules.pattern.test(cleanPhone);
+        
+        return isValidLength && isValidPattern;
     }
 
-    function showError(message) {
+    function showError(formGroup, message) {
         formGroup.classList.add('error');
         
         // Remove existing error message
@@ -120,7 +177,7 @@ document.addEventListener('DOMContentLoaded', function() {
         formGroup.appendChild(errorDiv);
     }
 
-    function clearError() {
+    function clearError(formGroup) {
         formGroup.classList.remove('error');
         const errorMessage = formGroup.querySelector('.error-message');
         if (errorMessage) {
@@ -151,20 +208,44 @@ document.addEventListener('DOMContentLoaded', function() {
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
         
+        const fullName = fullNameInput.value;
+        const zipCode = zipCodeInput.value;
         const phone = phoneInput.value;
         const code = countryCode.value;
         
         // Clear previous errors
-        clearError();
+        formGroups.forEach(group => clearError(group));
+        
+        // Validate full name
+        if (!fullName.trim()) {
+            showError(formGroups[0], 'Please enter your full name');
+            return;
+        }
+        
+        if (!validateFullName(fullName)) {
+            showError(formGroups[0], 'Please enter a valid full name (letters and spaces only)');
+            return;
+        }
+        
+        // Validate zip code
+        if (!zipCode.trim()) {
+            showError(formGroups[1], 'Please enter your zip code');
+            return;
+        }
+        
+        if (!validateZipCode(zipCode)) {
+            showError(formGroups[1], 'Please enter a valid zip code');
+            return;
+        }
         
         // Validate phone number
         if (!phone.trim()) {
-            showError('Please enter your phone number');
+            showError(formGroups[2], 'Please enter your phone number');
             return;
         }
         
         if (!validatePhoneNumber(phone, code)) {
-            showError('Please enter a valid phone number');
+            showError(formGroups[2], 'Please enter a valid phone number');
             return;
         }
         
@@ -176,10 +257,19 @@ document.addEventListener('DOMContentLoaded', function() {
             await new Promise(resolve => setTimeout(resolve, 2000));
             
             // Success handling
-            showSuccess();
+            formGroups.forEach(group => {
+                group.classList.add('success');
+                setTimeout(() => {
+                    group.classList.remove('success');
+                }, 3000);
+            });
             
             // You can replace this with actual API call
-            console.log('Phone number submitted:', code + ' ' + phone);
+            console.log('Form submitted:', {
+                fullName: fullName,
+                zipCode: zipCode,
+                phone: code + ' ' + phone
+            });
             
             // Optional: Show success message
             alert('Thank you! We\'ll be in touch soon.');
@@ -188,7 +278,7 @@ document.addEventListener('DOMContentLoaded', function() {
             form.reset();
             
         } catch (error) {
-            showError('Something went wrong. Please try again.');
+            showError(formGroups[2], 'Something went wrong. Please try again.');
             console.error('Submission error:', error);
         } finally {
             setLoading(false);
@@ -196,21 +286,51 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Real-time validation
+    fullNameInput.addEventListener('blur', function() {
+        const name = this.value;
+        if (name.trim() && !validateFullName(name)) {
+            showError(formGroups[0], 'Please enter a valid full name (letters and spaces only)');
+        } else {
+            clearError(formGroups[0]);
+        }
+    });
+
+    zipCodeInput.addEventListener('blur', function() {
+        const zip = this.value;
+        if (zip.trim() && !validateZipCode(zip)) {
+            showError(formGroups[1], 'Please enter a valid zip code');
+        } else {
+            clearError(formGroups[1]);
+        }
+    });
+
     phoneInput.addEventListener('blur', function() {
         const phone = this.value;
         const code = countryCode.value;
         
         if (phone.trim() && !validatePhoneNumber(phone, code)) {
-            showError('Please enter a valid phone number');
+            showError(formGroups[2], 'Please enter a valid phone number');
         } else {
-            clearError();
+            clearError(formGroups[2]);
         }
     });
 
     // Clear error on input
+    fullNameInput.addEventListener('input', function() {
+        if (formGroups[0].classList.contains('error')) {
+            clearError(formGroups[0]);
+        }
+    });
+
+    zipCodeInput.addEventListener('input', function() {
+        if (formGroups[1].classList.contains('error')) {
+            clearError(formGroups[1]);
+        }
+    });
+
     phoneInput.addEventListener('input', function() {
-        if (formGroup.classList.contains('error')) {
-            clearError();
+        if (formGroups[2].classList.contains('error')) {
+            clearError(formGroups[2]);
         }
     });
 }); 

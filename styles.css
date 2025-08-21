@@ -132,7 +132,7 @@ body::before {
 }
 
 .subtitle {
-    color: #6b7280;
+    color: #292a2c;
     font-size: 1rem;
     font-weight: 400;
 }
@@ -149,7 +149,7 @@ body::before {
     display: block;
     font-size: 0.875rem;
     font-weight: 500;
-    color: #374151;
+    color: #292a2c;
     margin-bottom: 8px;
 }
 
@@ -177,6 +177,28 @@ body::before {
     border-color: #667eea;
     background: #fff;
     box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-input {
+    width: 100%;
+    background: #f9fafb;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.875rem;
+    color: #374151;
+    transition: all 0.2s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #667eea;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-input::placeholder {
+    color: #9ca3af;
 }
 
 .phone-input {
@@ -278,7 +300,7 @@ body::before {
 
 .terms {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: #292a2c;
     line-height: 1.5;
 }
 
@@ -295,6 +317,11 @@ body::before {
 }
 
 /* Error states */
+.form-group.error .form-input {
+    border-color: #ef4444;
+    background: #fef2f2;
+}
+
 .form-group.error .phone-input {
     border-color: #ef4444;
     background: #fef2f2;
@@ -317,6 +344,11 @@ body::before {
 }
 
 /* Success state */
+.form-group.success .form-input {
+    border-color: #10b981;
+    background: #f0fdf4;
+}
+
 .form-group.success .phone-input {
     border-color: #10b981;
     background: #f0fdf4;
